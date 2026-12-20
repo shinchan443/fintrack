@@ -4,6 +4,7 @@ import 'models/transaction_model.dart';
 import 'database/database_helper.dart';
 import 'screens/budget_screen.dart';
 import 'screens/currency_screen.dart';
+import 'screens/ai_screen.dart';
 
 void main() {
   runApp(const FinTrackApp());
@@ -144,6 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
+            // Kartu anggaran bulanan
             Card(
               child: ListTile(
                 leading: const Icon(Icons.account_balance_wallet),
@@ -160,6 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
               ),
             ),
+            //kartu konversi mata uang
             Card(
               child: ListTile(
                 leading: const Icon(Icons.currency_exchange),
@@ -172,6 +175,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     MaterialPageRoute(
                       builder: (context) => const CurrencyScreen(),
                     ),
+                  );
+                },
+              ),
+            ),
+            //kartu analisis AI
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.auto_awesome,
+                  color: Colors.deepPurple,
+                ),
+                title: const Text('AI Financial Advisor'),
+                subtitle: const Text(
+                  'Analisis keuangan dan dapatkan saran penghematan',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+
+                // Membuka halaman AI saat kartu ditekan.
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const AiScreen()),
                   );
                 },
               ),

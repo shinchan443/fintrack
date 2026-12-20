@@ -23,6 +23,28 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
 
   bool isLoading = false;
 
+  String getErrorMessage(Object error) {
+    final message = error.toString();
+
+    if (message.contains('TimeoutException')) {
+      return 'Koneksi terlalu lama. Silakan coba lagi.';
+    }
+
+    if (message.contains('SocketException')) {
+      return 'Tidak ada koneksi internet.';
+    }
+
+    if (message.contains('404')) {
+      return 'Data kurs tidak ditemukan.';
+    }
+
+    if (message.contains('500')) {
+      return 'Server API sedang bermasalah.';
+    }
+
+    return 'Gagal mengambil data kurs. Silakan coba lagi.';
+  }
+
   Future<void> convertCurrency() async {
     final amount = double.tryParse(amountController.text);
 
@@ -56,7 +78,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = 'Gagal mengambil kurs. Periksa koneksi internet.';
+        errorMessage = getErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -143,8 +165,21 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
 
             if (isLoading) const Center(child: CircularProgressIndicator()),
 
-            if (errorMessage != null)
-              Text(errorMessage!, style: const TextStyle(color: Colors.red)),
+            if (errorMessage != null) ...[
+              Text(
+                errorMessage!,
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton.icon(
+                onPressed: isLoading ? null : convertCurrency,
+                icon: const Icon(Icons.refresh),
+                label: const Text('coba lagi'),
+              ),
+            ],
 
             if (convertedAmount != null) ...[
               Card(

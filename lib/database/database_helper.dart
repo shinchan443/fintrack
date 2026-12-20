@@ -156,4 +156,62 @@ class DatabaseHelper {
 
     return (result.first['amount'] as num).toDouble();
   }
+
+  // Mengambil ringkasan pemasukan, pengeluaran, dan kategori bulan ini.
+  Future<Map<String, dynamic>> getMonthlyFinancialSummary() async {
+    final db = await database;
+
+    // Menentukan bulan berjalan dalam format YYYY-MM.
+    final now = DateTime.now();
+    final monthString = now.month.toString().padLeft(2, '0');
+    final yearMonth = '${now.year}-$monthString';
+
+    // Mengambil total pemasukan dan pengeluaran bulan ini.
+    final totals = await db.rawQuery(
+      '''
+    SELECT type, SUM(amount) AS total
+    FROM transactions
+    WHERE substr(date, 1, 7) = ?
+    GROUP BY type
+    ''',
+      [yearMonth],
+    );
+
+    // Menyimpan total pemasukan dan pengeluaran.
+    double income = 0;
+    double expense = 0;
+
+    for (final row in totals) {
+      final total = (row['total'] as num?)?.toDouble() ?? 0.0;
+
+      if (row['type'] == 'income') {
+        income = total;
+      } else if (row['type'] == 'expense') {
+        expense = total;
+      }
+    }
+
+    // Mengambil total pengeluaran berdasarkan kategori.
+    final categoryRows = await db.rawQuery(
+      '''
+    SELECT category, SUM(amount) AS total
+    FROM transactions
+    WHERE type = 'expense'
+    AND substr(date, 1, 7) = ?
+    GROUP BY category
+    ''',
+      [yearMonth],
+    );
+
+    // Mengubah hasil query menjadi Map kategori dan total pengeluaran.
+    final Map<String, double> categories = {};
+
+    for (final row in categoryRows) {
+      categories[row['category'].toString()] =
+          (row['total'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    // Mengembalikan ringkasan keuangan untuk digunakan oleh AI.
+    return {'income': income, 'expense': expense, 'categories': categories};
+  }
 }
